@@ -42,6 +42,15 @@ except ImportError:  # python < 3.11
     import tomli as tomllib  # type: ignore
 
 
+# Windows 控制台默认 GBK，打印 review.md 里的 ⚠️/❌ 会 UnicodeEncodeError；
+# 统一把 stdout/stderr 切成 utf-8（不能切就忽略）。
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+
 ROOT = Path(__file__).resolve().parent.parent
 DS = Path(__file__).resolve().parent
 
