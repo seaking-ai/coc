@@ -7,7 +7,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import LayoutForm from '../components/admin/LayoutForm';
-import { KeypointIndexGenerator } from '../components/admin/KeypointIndexGenerator';
 import { useTags } from '../hooks/useTags';
 
 /**
@@ -369,7 +368,6 @@ function Admin() {
           <div className="flex gap-3">
             {!editingLayout && (
               <>
-                <KeypointIndexGenerator />
                 <button
                   onClick={goToHome}
                   className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"

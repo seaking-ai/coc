@@ -7,8 +7,8 @@
 这是一个基于 React + Python 的部落冲突阵型展示站，主要功能包括：
 
 - 阵型图片展示与管理
+- 按日期展示（按视频发布日期分组，没有发布日期则按添加日期）
 - 法术塔自动检测（使用 YOLOv8n）
-- 基于 ORB 算法的图片匹配搜索
 - 法术塔标注工具
 - 模型训练与导出
 
@@ -32,14 +32,12 @@
 ```
 ├── public/          # 静态资源
 │   ├── images/      # 阵型图片
-│   ├── index/       # 搜索索引
 │   └── data.json    # 阵型数据
 ├── scripts/         # Python 脚本
 │   ├── spell_tower_server.py      # 法术塔检测服务
 │   ├── detect_spell_towers.py     # 法术塔检测脚本
 │   ├── train_spell_tower_yolo_real.py  # 模型训练脚本
-│   ├── annotate_spell_towers.py   # 法术塔标注工具
-│   └── generate-keypoint-index.py    # 关键点索引生成
+│   └── annotate_spell_towers.py   # 法术塔标注工具
 ├── src/             # React 源码
 ├── models/          # 模型文件
 │   ├── spell_tower_yolo/    # YOLO 模型
@@ -90,17 +88,12 @@ npm run build
 - 提供 HTTP API 接口
 - 模型常驻内存，响应迅速
 
-### 2. 图片匹配搜索
-- 使用 ORB 算法提取关键点
-- 离线生成索引文件
-- 前端实时匹配
-
-### 3. 模型训练
+### 2. 模型训练
 - 支持标注真实阵型图片
 - 自动数据增强
 - 导出 ONNX 格式模型
 
-### 4. 标注工具
+### 3. 标注工具
 - 交互式标注界面
 - 自动生成 YOLO 格式标注文件
 - 支持撤销和批量操作
@@ -124,8 +117,7 @@ npm run build
 ### 添加新阵型
 1. 将阵型图片放入 `raw_formations/` 目录
 2. 使用标注工具标注法术塔：`uv run annotate-spell-towers raw_formations`
-3. 生成关键点索引：`uv run generate-keypoint-index`
-4. 更新 `public/data.json` 文件
+3. 更新 `public/data.json` 文件
 
 ### 重新训练模型
 ```bash

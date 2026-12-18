@@ -63,7 +63,7 @@ ds_workflow\workflow.cmd deploy
                     ⑦ 写 review.md / contact_sheet.jpg / decision.json
          ──[agent 判定]─▶ 看 review.md + contact_sheet.jpg；不对齐时改 decision.json
          ──[apply]────▶ 候选图片 → 1000x1000 webp(~150KB, 复刻 server.js processImage)
-                        生成 entry: id/title/image/chinaLink/internationalLink/tags/description/createdAt
+                        生成 entry: id/title/image/chinaLink/internationalLink/tags/description/publishDate/createdAt
                         insert(0) 到 public/data.json（顺序与历史数据一致）
                         识别失败的图另存 ds_workflow/manual_label/
          ──[deploy]───▶ npm run deploy = vite build + gh-pages -d dist → 外部网站
@@ -73,11 +73,12 @@ ds_workflow\workflow.cmd deploy
 
 | 字段 | 来源 |
 |---|---|
-| `title` | `<date_prefix>.<link编号>`，如 `2026.6.1.1`（date_prefix 来自视频发布日 `2026-06-01` → `2026.6.1`） |
+| `title` | `<date_prefix>.<第几张图片>`，如 `2026.8.31.7`（代表 2026年8月31日 的第 7 张图）。数量接在同日期已有标题的最大序号后面；date_prefix 来自视频发布日 `2026-06-01` → `2026.6.1` |
 | `image` | `/images/layout_<ms>.webp`，由候选图 1000x1000 cover 生成 |
 | `chinaLink` / `internationalLink` | 简介解析出来的同一条链接组（可能只有国服） |
 | `tags` | `purpose` + `国服`/`国际服`（按链接） + `town_hall` + 法术塔类型(检测) + `decoration_phase` |
 | `description` | `defaults.description` = `源自：b站coc星辉` |
+| `publishDate` | 视频发布日期 `YYYY-MM-DD`（网站「按日期展示」优先用它；没有就回退用 `createdAt`） |
 | `id` / `createdAt` | `uuid4` / 当前 UTC ISO 时间 |
 
 **不用配的**：`国服/国际服` 看链接有没有；`法术塔类型` 看检测结果。
@@ -165,7 +166,6 @@ python scripts\train_spell_tower_yolo_real.py                         # 重训�
 ds_workflow\workflow.cmd list                 # 列出所有 run 及 stage
 ds_workflow\workflow.cmd show <run_id>         # 重看 review.md
 ds_workflow\workflow.cmd apply <run_id> --dry-run   # 只打印会写什么，不写盘
-ds_workflow\workflow.cmd keyidx               # 可选：重建 ORB 关键点索引（图片搜索用，很慢）
 ```
 
 - `prepare --local-video <mp4> --local-desc <txt> --title <名字> --run-id <id>` 可以离线跑（测试用）。
@@ -186,7 +186,7 @@ ds_workflow\workflow.cmd keyidx               # 可选：重建 ORB 关键点索
 ```
 ds_workflow/
 ├── config.toml        # 默认值（大本营19本、精致台第三期…，见 §2 表）
-├── workflow.py        # 主编排：prepare / show / list / apply / deploy / keyidx
+├── workflow.py        # 主编排：prepare / show / list / apply / deploy
 ├── detect_batch.py    # 根 .venv 跑的批量 YOLO 检测（给 workflow 的子进程）
 ├── workflow.cmd       # 便捷入口（自动用 auto\.venv 的 python）
 ├── README.md          # 本文件

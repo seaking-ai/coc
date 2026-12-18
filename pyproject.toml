@@ -1,7 +1,7 @@
 [project]
 name = "coc-formation"
 version = "1.0.0"
-description = "部落冲突阵型展示站 - 法术塔检测与图片匹配"
+description = "部落冲突阵型展示站 - 法术塔检测"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 license = {text = "MIT"}
@@ -43,7 +43,6 @@ spell-tower-server = "scripts.spell_tower_server:main"
 detect-spell-towers = "scripts.detect_spell_towers:main"
 train-spell-tower-yolo = "scripts.train_spell_tower_yolo_real:main"
 annotate-spell-towers = "scripts.annotate_spell_towers:main"
-generate-keypoint-index = "scripts.generate_keypoint_index:main"
 
 [build-system]
 requires = ["hatchling"]

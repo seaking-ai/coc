@@ -14,7 +14,6 @@ ds_workflow/workflow.py — COC 阵型「B站视频 → 网站」全自动上站
     python ds_workflow/workflow.py show <run_id>   # 打印 review 摘要
     python ds_workflow/workflow.py list            # 列出 runs
     python ds_workflow/workflow.py apply <run_id> --dry-run
-    python ds_workflow/workflow.py keyidx          # 可选：重建 ORB 关键点索引
 
 请用 auto/.venv 的 python 跑本脚本（它有 imagehash/charset/bs4 等）：
     auto\\.venv\\Scripts\\python.exe ds_workflow\\workflow.py ...
@@ -92,6 +91,15 @@ def date_prefix_from_title(title: str) -> str:
         y, mo, d = m.groups()
         return f"{int(y)}.{int(mo)}.{int(d)}"
     return ""
+
+
+def iso_date_from_prefix(date_prefix: str) -> str:
+    """'2026.8.31' -> '2026-08-31'（写入 data.json 的 publishDate 字段）"""
+    m = re.match(r"\s*(\d{4})\.(\d{1,2})\.(\d{1,2})", date_prefix or "")
+    if not m:
+        return ""
+    y, mo, d = m.groups()
+    return f"{int(y):04d}-{int(mo):02d}-{int(d):02d}"
 
 
 def _read_env_cookie() -> str:
@@ -849,10 +857,22 @@ def cmd_apply(args):
     manual_dir = ROOT / cfg["manual_label"]["dir"]
     manual_records = []
 
+    # 标题 = <日期>.<当天第几张图片>：编号接在同日期已有标题的最大序号后面
+    #   例：data.json 里已有 2026.8.31.1 ~ 2026.8.31.7 → 这次的第一张就是 2026.8.31.8
+    used_nums = []
+    for x in data:
+        t = str(x.get("title") or "")
+        if t.startswith(state["date_prefix"] + "."):
+            suffix = t[len(state["date_prefix"]) + 1:]
+            if suffix.isdigit():
+                used_nums.append(int(suffix))
+    next_no = (max(used_nums) if used_nums else 0) + 1
+    publish_date = iso_date_from_prefix(state.get("date_prefix", "")) or (state.get("pub_date") or "")
+
     for k, a in enumerate(adds):
         c = cands[int(a["candidate"]) - 1]
         lk = links[int(a["link"]) - 1]
-        title = f"{state['date_prefix']}.{int(a['link'])}"
+        title = f"{state['date_prefix']}.{next_no + k}"
 
         # 1. 生成站用 webp
         src = run_dir / c["file"]
@@ -875,6 +895,8 @@ def cmd_apply(args):
             "description": cfg["defaults"].get("description", ""),
             "createdAt": now_iso(),
         }
+        if publish_date:
+            entry["publishDate"] = publish_date   # 视频发布日期（「按日期展示」优先用它）
         new_entries.append(entry)
 
         # 2. 识别失败(或 0 检出的) → 另存 manual_label 供人工标注重训
@@ -937,14 +959,6 @@ def cmd_deploy(args):
     return r.returncode
 
 
-def cmd_keyidx(args):
-    """可选：重建 ORB 关键点索引（新加的阵型也能被图片搜索到）。"""
-    py = ROOT / ".venv" / "Scripts" / "python.exe"
-    r = subprocess.run([str(py), str(ROOT / "scripts" / "generate_keypoint_index.py")],
-                       cwd=str(ROOT))
-    return r.returncode
-
-
 # ------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(description="COC 阵型自动上站 workflow")
@@ -969,7 +983,6 @@ def main():
     p.set_defaults(func=cmd_apply)
 
     p = sub.add_parser("deploy", help="npm run deploy"); p.set_defaults(func=cmd_deploy)
-    p = sub.add_parser("keyidx", help="重建 ORB 关键点索引"); p.set_defaults(func=cmd_keyidx)
 
     args = ap.parse_args()
     return args.func(args)

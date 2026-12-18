@@ -10,8 +10,8 @@ import { useNavigate } from 'react-router-dom';
 import MasonryGrid from '../components/display/MasonryGrid';
 import SearchBar from '../components/display/SearchBar';
 import TagFilter from '../components/display/TagFilter';
-import { ImageSearch } from '../components/search/ImageSearch';
 import { useTags } from '../hooks/useTags';
+import { getLayoutDateKey, formatDateLabel, getLayoutNumber } from '../utils/layoutDate';
 
 /**
  * 从描述中提取指定服务器的测试日期
@@ -71,7 +71,7 @@ function Home() {
   const [randomLayouts, setRandomLayouts] = useState([]);
   const [recentlyShownIds, setRecentlyShownIds] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [isImageSearchOpen, setIsImageSearchOpen] = useState(false);
+  const [isDateMode, setIsDateMode] = useState(false);
   const randomCountRef = useRef(6);
 
   /**
@@ -166,12 +166,27 @@ function Home() {
    * 切换随机模式
    */
   const toggleRandomMode = () => {
-    setIsRandomMode(prev => !prev);
-    if (!isRandomMode) {
-      const source = filteredLayouts.length > 0 ? filteredLayouts : layouts;
-      const random = generateRandomLayouts(source, randomCountRef.current);
-      setRandomLayouts(random);
+    if (isRandomMode) {
+      setIsRandomMode(false);
+      return;
     }
+    setIsDateMode(false);
+    const source = filteredLayouts.length > 0 ? filteredLayouts : layouts;
+    const random = generateRandomLayouts(source, randomCountRef.current);
+    setRandomLayouts(random);
+    setIsRandomMode(true);
+  };
+
+  /**
+   * 切换按日期展示模式
+   */
+  const toggleDateMode = () => {
+    if (isDateMode) {
+      setIsDateMode(false);
+      return;
+    }
+    setIsRandomMode(false);
+    setIsDateMode(true);
   };
 
   /**
@@ -284,6 +299,26 @@ function Home() {
 
   const displayLayouts = isRandomMode ? randomLayouts : filteredLayouts;
 
+  /**
+   * 按日期分组（日期优先取视频发布日期 publishDate，没有则回退到添加日期 createdAt）
+   * 日期倒序；同一天内按「第几张图片」序号正序。
+   */
+  const dateGroups = useMemo(() => {
+    const groups = new Map();
+    for (const layout of filteredLayouts) {
+      const key = getLayoutDateKey(layout) || 'unknown';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(layout);
+    }
+    return Array.from(groups.entries())
+      .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
+      .map(([key, items]) => ({
+        key,
+        label: formatDateLabel(key),
+        items: [...items].sort((a, b) => getLayoutNumber(a) - getLayoutNumber(b)),
+      }));
+  }, [filteredLayouts]);
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -355,19 +390,6 @@ function Home() {
                 </svg>
               </button>
 
-              {/* 图片搜索按钮 */}
-              <button
-                onClick={() => setIsImageSearchOpen(true)}
-                className="h-10 px-3 rounded-xl font-medium bg-gradient-to-r from-purple-500 to-purple-600 text-white hover:from-purple-600 hover:to-purple-700 transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-purple-500/30 text-sm flex-shrink-0"
-                title="图片搜索阵型"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span className="hidden sm:inline">图片搜索</span>
-                <span className="sm:hidden">搜图</span>
-              </button>
-
               <button
                 onClick={toggleRandomMode}
                 className={`h-10 px-3 rounded-xl font-medium transition-all flex items-center justify-center gap-1.5 shadow-sm text-sm flex-shrink-0 ${
@@ -381,6 +403,22 @@ function Home() {
                 </svg>
                 <span className="hidden sm:inline">{isRandomMode ? '退出随机' : '随机展示'}</span>
                 <span className="sm:hidden">{isRandomMode ? '退出' : '随机'}</span>
+              </button>
+
+              <button
+                onClick={toggleDateMode}
+                className={`h-10 px-3 rounded-xl font-medium transition-all flex items-center justify-center gap-1.5 shadow-sm text-sm flex-shrink-0 ${
+                  isDateMode
+                    ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-500/30'
+                    : 'bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 hover:from-gray-200 hover:to-gray-300'
+                }`}
+                title="按日期展示阵型"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span className="hidden sm:inline">{isDateMode ? '退出日期' : '按日期展示'}</span>
+                <span className="sm:hidden">{isDateMode ? '退出' : '日期'}</span>
               </button>
               
               {isRandomMode && (
@@ -416,44 +454,6 @@ function Home() {
           className={`fixed inset-0 bg-black/40 z-10 transition-opacity duration-200 lg:hidden ${isSidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         />
 
-        {/* 图片搜索弹窗 */}
-        {isImageSearchOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={() => setIsImageSearchOpen(false)}
-            />
-            <div className="relative bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden">
-              {/* 弹窗头部 */}
-              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-indigo-50">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center">
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-800">图片搜索阵型</h3>
-                    <p className="text-sm text-gray-500">上传阵型截图，AI智能匹配相似布局</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setIsImageSearchOpen(false)}
-                  className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gray-200 transition-colors"
-                >
-                  <svg className="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-              {/* 弹窗内容 */}
-              <div className="overflow-y-auto max-h-[calc(90vh-80px)]">
-                <ImageSearch />
-              </div>
-            </div>
-          </div>
-        )}
-        
         <div className="p-4">
           <h1 
             onClick={handleTitleClick}
@@ -471,6 +471,18 @@ function Home() {
                 </svg>
                 <p className="text-gray-500 text-lg">{isRandomMode ? '暂无阵型可展示' : '没有找到匹配的阵型'}</p>
               </div>
+            </div>
+          ) : isDateMode ? (
+            <div>
+              {dateGroups.map(group => (
+                <section key={group.key} className="mb-8">
+                  <div className="flex items-center gap-2 mb-3">
+                    <h2 className="text-lg font-bold text-gray-800">{group.label}</h2>
+                    <span className="text-sm text-gray-500">共 {group.items.length} 张</span>
+                  </div>
+                  <MasonryGrid layouts={group.items} />
+                </section>
+              ))}
             </div>
           ) : (
             <MasonryGrid layouts={displayLayouts} isRandomMode={isRandomMode} />

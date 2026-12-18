@@ -12,12 +12,10 @@
     "build": "vite build",
     "predeploy": "npm run build",
     "deploy": "gh-pages  -d dist",
-    "keyidx": "uv run scripts/generate_keypoint_index.py",
     "preview": "vite preview",
     "server": "node server.js"
   },
   "dependencies": {
-    "@techstark/opencv-js": "^4.12.0-release.1",
     "cors": "^2.8.5",
     "express": "^4.18.2",
     "form-data": "^4.0.5",
