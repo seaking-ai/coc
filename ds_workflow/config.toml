@@ -1,0 +1,70 @@
+# ============================================================
+# ds_workflow/config.toml — COC 阵型「B站视频 → 网站」全自动上站流程配置
+# ============================================================
+# 这里集中放「以前站长在网站手工填、但更新频率慢」的默认字段。
+# 改默认值只改这个文件，不用改代码。
+#
+# 确认过的当前值（2026-12）：
+#   大本营等级 = 19本        （约一年一更）
+#   精致台期数 = 第三期      （约 4 个月一更）
+#   用途       = 冲杯
+#   来源描述   = 源自：b站coc星辉
+# 「国服 / 国际服」标签不用配置：按解析到的链接是否存在自动加。
+# 「法术塔类型」不用配置：由 detection 模型识别后自动加。
+# 「防御武器」标签：暂不自动填（用户确认）。
+
+[defaults]
+town_hall = "19本"
+decoration_phase = "第三期"
+purpose = ["冲杯"]
+description = "源自：b站coc星辉"
+
+[detection]
+# 法术塔检测模型（YOLO）：
+#   class 0 = 狂暴塔  class 1 = 隐身塔  class 2 = 毒药塔
+#   class 3~10 = level18 ~ level11（大本营等级，仅参考，不用于填标签）
+model_path = "models/spell_tower_yolo/train/weights/best.pt"
+confidence = 0.25
+# 用哪个 python 跑检测（需要 torch + ultralytics，是仓库根目录的 .venv）
+python = ".venv/Scripts/python.exe"
+
+# 识别失败判定（用户确认）：
+#   一个阵型正常有 2 个法术塔；2 个「同类型」也算正常（例如两个狂暴塔）。
+#   只识别到 1 个法术塔 → 识别失败 → 不填法术塔标签照样添加，图片另存 manual_label。
+#   识别到 0 个 → 疑似非阵型截图（片尾/转场）或漏检：不自动处理，交 agent 看图判断。
+failed_spell_tower_count = 1
+
+[manual_label]
+# 识别失败的图片复制到这里，之后：scripts/annotate_spell_towers.py <dir> 标注 → 重训
+dir = "ds_workflow/manual_label"
+
+[video]
+# 抽帧间隔（秒）。视频通常 3 秒换一个阵型页面。
+screenshot_interval = 3
+# 抽帧后按宽度两侧各裁 20%（与 auto_gui.py 的 preprocess 一致：1280→768）
+crop_ratio = 0.20
+# 长边超过此值就缩到该值（auto_gui 的 MAX_DIM）
+max_dim = 1280
+
+[image]
+# 上站图片规格（对齐 server.js 的 processImage：1000x1000 cover webp，约 150KB）
+size = 1000
+min_bytes = 102400
+max_bytes = 204800
+target_bytes = 153600
+
+[dedupe]
+# 同一张画面被抽到多帧（幻灯片停留）→ 自动合并，只保留第 1 帧。
+# imagehash.phash(hash_size=16) 的海明距离 <= 该值 → 视为同一张。
+near_duplicate_threshold = 12
+# 距离在此范围内 → 列为「疑似同阵型不同版本（如含陷阱/不含陷阱）」给 agent 看，不自动合并。
+suspect_similar_threshold = 60
+
+[paths]
+data_json = "public/data.json"
+images_dir = "public/images"
+runs_dir = "ds_workflow/runs"
+
+[deploy]
+# npm run deploy = vite build + gh-pages -d dist
+command = "npm run deploy"

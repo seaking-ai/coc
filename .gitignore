@@ -69,3 +69,8 @@ Desktop.ini
 .vite/
 
 raw_formations
+
+# ds_workflow run artifacts (每次运行的中间产物；不进 git)
+ds_workflow/runs/
+ds_workflow/manual_label/*.jpg
+ds_workflow/manual_label/index.json
