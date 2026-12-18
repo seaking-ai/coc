@@ -5,7 +5,7 @@
 
 import { useState, useEffect } from 'react';
 
-function Toast({ message, type = 'success', onClose }) {
+function Toast({ message, type = 'success', onClose, className = '' }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       onClose();
@@ -15,7 +15,7 @@ function Toast({ message, type = 'success', onClose }) {
   }, [onClose]);
 
   return (
-    <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-[100]">
+    <div className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] ${className}`}>
       <div className={`
         px-6 py-3 rounded-full shadow-lg text-white font-medium
         flex items-center gap-2 animate-toast-enter

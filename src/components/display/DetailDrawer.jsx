@@ -450,7 +450,13 @@ function DetailDrawer({ layout, onClose }) {
       </div>
 
       {/* Toast 提示 */}
-      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+      {toast && (
+        <Toast
+          message={toast}
+          onClose={() => setToast(null)}
+          className="left-auto right-6 translate-x-0 bottom-6 z-[120] sm:right-8"
+        />
+      )}
     </>
   );
 }

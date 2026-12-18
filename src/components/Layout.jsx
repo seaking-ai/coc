@@ -34,6 +34,19 @@ function Layout() {
       <main>
         <Outlet />
       </main>
+
+      {/* 腾讯问卷反馈入口 */}
+      <div className="fixed right-0 bottom-[10%] z-50 flex h-25 w-8 items-center justify-center rounded-l-md bg-[#26B941] font-sans text-base leading-6 shadow-md transition-colors hover:bg-[#209c37]">
+        <a
+          href="https://wj.qq.com/s2/27764145/vz6x/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="填写反馈问卷（将在新标签页打开）"
+          className="text-white no-underline [writing-mode:vertical-rl]"
+        >
+          问题反馈
+        </a>
+      </div>
     </div>
   );
 }
