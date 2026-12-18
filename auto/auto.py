@@ -252,7 +252,7 @@ def preprocess_image(image_path: Path) -> bool:
         return False
 
 
-def process_video_to_images(video_path: Path, interval: int = 3) -> int:
+def process_video_to_images(video_path: Path, interval: int = 6) -> int:
     """
     处理单个视频，提取截图
     
@@ -348,13 +348,13 @@ def stage2_video_to_images() -> bool:
     
     if choice == '1' and video_files:
         # 只处理第一个
-        count = process_video_to_images(video_files[0], interval=3)
+        count = process_video_to_images(video_files[0], interval=6)
         return count > 0
     elif choice == '2':
         # 处理所有
         total = 0
         for vf in video_files:
-            count = process_video_to_images(vf, interval=3)
+            count = process_video_to_images(vf, interval=6)
             total += count
         logger.info(f"\n🎉 所有视频处理完毕！共生成 {total} 张图片")
         return total > 0

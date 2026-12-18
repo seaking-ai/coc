@@ -39,8 +39,10 @@ failed_spell_tower_count = 1
 dir = "ds_workflow/manual_label"
 
 [video]
-# 抽帧间隔（秒）。视频通常 3 秒换一个阵型页面。
-screenshot_interval = 3
+# 抽帧间隔（秒）。
+# coc星辉的视频风格：约 6 秒一张阵型图 → 6 刚刚好（之前 3 太密，会抽到重复/过渡画面）。
+# 如果 6s 抽出来数量明显偏少（候选 < 链接数，像有阵型被跳过）→ 用 --interval 2 重跑看看是不是漏了。
+screenshot_interval = 6
 # 抽帧后按宽度两侧各裁 20%（与 auto_gui.py 的 preprocess 一致：1280→768）
 crop_ratio = 0.20
 # 长边超过此值就缩到该值（auto_gui 的 MAX_DIM）

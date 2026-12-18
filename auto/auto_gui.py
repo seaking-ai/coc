@@ -270,7 +270,7 @@ def preprocess_image(image_path: Path) -> bool:
         return False
 
 
-def process_video_to_images(video_path: Path, interval: int = 2, progress_callback=None) -> int:
+def process_video_to_images(video_path: Path, interval: int = 6, progress_callback=None) -> int:
     """
     处理单个视频，提取截图到独立的子目录
 
@@ -1089,7 +1089,7 @@ class AutoGUI:
         
         def process_task():
             try:
-                count = process_video_to_images(video_path, interval=2, progress_callback=progress_callback)
+                count = process_video_to_images(video_path, interval=6, progress_callback=progress_callback)
                 
                 if count > 0:
                     self.root.after(0, lambda: messagebox.showinfo("处理完成", f"已生成 {count} 张图片"))
@@ -1129,7 +1129,7 @@ class AutoGUI:
                         break
                     
                     progress_callback(i, len(video_files), f"处理视频 {i+1}/{len(video_files)}: {vf.name}")
-                    count = process_video_to_images(vf, interval=2)
+                    count = process_video_to_images(vf, interval=6)
                     total_count += count
                 
                 if total_count > 0:
@@ -1562,7 +1562,7 @@ class AutoGUI:
                     for vf in video_files:
                         if not self.is_running:
                             break
-                        count = process_video_to_images(vf, interval=2)
+                        count = process_video_to_images(vf, interval=6)
                         total_count += count
 
                     if total_count == 0:

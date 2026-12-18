@@ -113,7 +113,7 @@ def preprocess_all_images_in_dir(directory: Path) -> int:
     return success_count
 
 
-def process_all_videos(interval=2):
+def process_all_videos(interval=6):
     """
     处理所有视频文件，提取截图并进行预处理
     
@@ -171,4 +171,4 @@ def process_all_videos(interval=2):
 
 # ========== 执行 ==========
 if __name__ == "__main__":
-    process_all_videos(interval=3)  # 每3秒截一张
+    process_all_videos(interval=6)  # 每6秒截一张（coc星辉视频约6s一张刚好）

@@ -24,18 +24,24 @@
 
 ---
 
-## 1. 三条命令
+## 1. 常用命令
 
 ```powershell
+# ⓪ 开跑前自检：环境 / 依赖 / 路径 / 数据（只读，不联网）
+ds_workflow\workflow.cmd doctor
+
 # ① 准备：下载视频+简介 → 抽帧 → 法术塔检测 → 去重 → 和简介链接对齐 → 写 review
 ds_workflow\workflow.cmd prepare "https://www.bilibili.com/video/BVxxxxxxxxxx"
 
 # ② 看 review（对齐就不用改；对不上就看 contact_sheet.jpg 改 decision.json，见 §3）
 ds_workflow\workflow.cmd show <run_id>
 
-# ③ 写入 + 发布
-ds_workflow\workflow.cmd apply <run_id>
-ds_workflow\workflow.cmd deploy
+# ③ 写入 + 发布：一条龙（apply → git add/commit/push → npm run deploy）
+ds_workflow\workflow.cmd publish <run_id>
+
+# 或者分步：
+# ds_workflow\workflow.cmd apply <run_id>
+# ds_workflow\workflow.cmd deploy
 ```
 
 `prepare` 会在 `ds_workflow\runs\<run_id>\` 产出：
@@ -55,7 +61,7 @@ ds_workflow\workflow.cmd deploy
 
 ```
 网址 ──[prepare]─▶ ① bilibili 下载 (video.mp4 + desc.txt)
-                    ② ffmpeg fps=1/3 抽帧 → frames/ → 预处理(两侧裁20%, 见 auto_gui.py)
+                    ② ffmpeg fps=1/6 抽帧 → frames/ → 预处理(两侧裁20%, 见 auto_gui.py)
                     ③ detect_batch.py（根 .venv, YOLO best.pt, conf 0.25）→ 每帧类别
                     ④ 归类: tower_boxes>=2 → ok ; ==1 → failed ; ==0 → nodetect
                     ⑤ 去重: phash16 <= 12 的同一画面自动并成 1 张候选
@@ -94,7 +100,7 @@ ds_workflow\workflow.cmd deploy
 | `defaults.description` | `源自：b站coc星辉` | 描述 |
 | `detection.confidence` | `0.25` | YOLO 置信度阈值 |
 | `detection.failed_spell_tower_count` | `1` | 只识别到 1 个法术塔 = 识别失败（2 个同类型不算失败） |
-| `video.screenshot_interval` | `3` | 抽帧间隔(秒) |
+| `video.screenshot_interval` | `6` | 抽帧间隔(秒)。coc星辉视频约 **6s 一张**阵型图刚好；若 6s 数量太少（候选<链接）→ `--interval 2` 重跑 |
 | `dedupe.near_duplicate_threshold` | `12` | phash16 距离 ≤12 → 同一画面，自动合并 |
 | `dedupe.suspect_similar_threshold` | `60` | 12<距离≤60 → 只提示「疑似同阵型不同版本」 |
 | `manual_label.dir` | `ds_workflow/manual_label` | 识别失败的图另存这 |
@@ -112,7 +118,7 @@ ds_workflow\workflow.cmd deploy
 | 候选数 == 链接数，且没有 `nodetect` | ✅ 对齐 | 直接 `apply`（decision.json 已自动填好） |
 | 候选数 == 链接数，但有 `nodetect` | ⚠️ 有 0 检出的图 | 看 contact_sheet：片尾/转场 → drop；真是阵型漏检 → 当 failed 处理（可 add） |
 | 候选数 **>** 链接数 | 多了 | 看 contact_sheet → 多余的是片尾/转场，或同一阵型截了两版（含陷阱/无陷阱）→ 改 decision |
-| 候选数 **<** 链接数 | 少（可能截漏） | 用更小 `--interval` 重跑 prepare；实在不行报告用户 |
+| 候选数 **<** 链接数 | 少（可能被跳过） | 用 `--interval 2` 重跑 prepare（6s 一张是刚好；2s 是补漏）；实在不行报告用户 |
 
 **需要看图判断的（脚本做不了）**：
 
@@ -169,13 +175,16 @@ ds_workflow\workflow.cmd apply <run_id> --dry-run   # 只打印会写什么，�
 ```
 
 - `prepare --local-video <mp4> --local-desc <txt> --title <名字> --run-id <id>` 可以离线跑（测试用）。
-- `prepare --interval 2` 可临时改抽帧间隔（默认读 config 的 3）。
+- 抽帧间隔：coc星辉视频约 **6s 一张**阵型图（config 默认 `6`，原 `3` 太密会重复抽到同一张）。
+  若 6s 抽出来数量明显偏少（候选 < 链接），可能是有阵型被跳过了 → `prepare --interval 2` 重跑看看。
+- `prepare --interval 2` 可临时改抽帧间隔（默认读 config 的 6）。
+- 简写：`apply <run_id> --pairs "2:1,4:2,..." --drop "1,3,5"` 会先替你写好 decision.json 再 apply。
 - **apply 是一次性的**：成功后 `run.json.stage = applied`，重复 apply 会被拒绝。
 - **apply 有防重复**：要加的链接如果已经在 `public/data.json` 里（这个视频以前加过）→ 默认中止并列出，
   确认要重复加才 `--force`。
-- apply 后 source 的改动还没进 git：建议
-  `git add public/data.json public/images && git commit -m "..." && git push`；
-  然后 `ds_workflow\workflow.cmd deploy`（只动 gh-pages 分支）。
+- 一步到位：`ds_workflow\workflow.cmd publish <run_id>` = apply → git add/commit/push → `npm run deploy`
+  （`publish --dry-run` 只 dry-run apply）。分步做则是 apply 后手动
+  `git add public/data.json public/images && git commit -m "..." && git push`，再 `ds_workflow\workflow.cmd deploy`。
 - 中途失败：删掉 `ds_workflow/runs/<run_id>` 重来（或换 `--run-id`）。
 - 回滚 apply：`git checkout -- public/data.json public/images` + 删掉 run 的 manual_label 副本。
 
@@ -186,7 +195,7 @@ ds_workflow\workflow.cmd apply <run_id> --dry-run   # 只打印会写什么，�
 ```
 ds_workflow/
 ├── config.toml        # 默认值（大本营19本、精致台第三期…，见 §2 表）
-├── workflow.py        # 主编排：prepare / show / list / apply / deploy
+├── workflow.py        # 主编排：doctor / prepare / show / list / apply / publish / deploy
 ├── detect_batch.py    # 根 .venv 跑的批量 YOLO 检测（给 workflow 的子进程）
 ├── workflow.cmd       # 便捷入口（自动用 auto\.venv 的 python）
 ├── README.md          # 本文件

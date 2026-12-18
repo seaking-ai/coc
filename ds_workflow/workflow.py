@@ -5,15 +5,20 @@ ds_workflow/workflow.py — COC 阵型「B站视频 → 网站」全自动上站
 
 全流程（给 agent 的入口，按顺序做）：
 
+    python ds_workflow/workflow.py doctor                  # 0) 开跑前自检（环境/依赖/路径）
     python ds_workflow/workflow.py prepare "<b站视频URL>"   # 1) 下载视频+简介 2) 抽帧 3) 检测+去重 4) 和简介链接对齐 → 写 review
     (看 runs/<run_id>/review.md；不对齐时看 contact_sheet.jpg，改 decision.json)
     python ds_workflow/workflow.py apply <run_id>          # 5) 写 public/data.json + public/images
-    python ds_workflow/workflow.py deploy                  # 6) npm run deploy 推送到外部网站
+    python ds_workflow/workflow.py publish <run_id>        # 6) apply → git add/commit/push → npm run deploy 一条龙
+    python ds_workflow/workflow.py deploy                  #    （或分步：apply 后手动推 git，再 deploy）
 
 辅助命令：
     python ds_workflow/workflow.py show <run_id>   # 打印 review 摘要
     python ds_workflow/workflow.py list            # 列出 runs
     python ds_workflow/workflow.py apply <run_id> --dry-run
+
+抽帧间隔：coc星辉视频约 6s 一张阵型图（config.video.screenshot_interval）；
+若 6s 抽出来数量明显偏少（候选 < 链接数），可能是被跳过 → 用 --interval 2 重跑。
 
 请用 auto/.venv 的 python 跑本脚本（它有 imagehash/charset/bs4 等）：
     auto\\.venv\\Scripts\\python.exe ds_workflow\\workflow.py ...
@@ -492,6 +497,8 @@ def build_review(state, cand, links, cfg):
     lines.append(f"- 发布日期: {state.get('pub_date', '')} → 标题前缀 `{state.get('date_prefix', '')}`")
     lines.append(f"- 抽帧: {cand.get('frame_count', 0)} 帧（每 {state.get('interval')}s），"
                  f"去重后候选: {n_c} 张（合并重复帧 {sum(len(c['duplicate_frames']) for c in cs)} 张）")
+    lines.append(f"- 抽帧提示: coc星辉视频约 6s 一张阵型图最合适；若 6s 抽出来数量明显偏少"
+                 f"（候选 < 链接），可能被跳过了 → 用 `--interval 2` 重跑 prepare。")
     lines.append(f"- 简介链接: {n_l} 组")
     lines.append(f"- 对齐: {'✅ 数量一致' if aligned else '❌ 数量不一致: 候选 %d vs 链接 %d' % (n_c, n_l)}")
     lines.append(f"- 自动可提交: {'是 ✅（decision.json 已自动填好）' if auto_ready else '否 ⚠️ 需要人工判断'}")
@@ -533,7 +540,8 @@ def build_review(state, cand, links, cfg):
         lines.append("- 编辑 `decision.json` 的 `add` 列表（每项 candidate → link 的配对），")
         lines.append("  被踢掉的候选写进 `drop` 也行（只是给人看的备注）。然后 `workflow.py apply <run_id>`。")
         lines.append("- 常见情况：候选多 → 片尾/转场图（如「三连 下期见」）或被截图两次的同阵型（含陷阱/无陷阱）→ 删掉多余；")
-        lines.append("  候选少 → 有阵型截漏了 → 把 interval 调小重跑 extract 或人工补。")
+        lines.append("  候选少 → 有阵型被跳过了 → 把 --interval 调到 2 重跑 prepare"
+                     "（coc星辉 6s 一张刚好，2s 是补漏）；还不行就报告用户。")
         lines.append("- 简介里没有链接 → 流程到此为止，向用户报告「视频简介没有阵型链接」，不做任何写入。")
     lines.append("")
     lines.append("> 状态说明: ok=≥2个法术塔(同类型2个也算正常)；failed=只识别到1个→不填法术塔标签照样加+存 manual_label；"
@@ -597,7 +605,7 @@ def _next_run_id(url: str, title: str) -> str:
 
 def cmd_prepare(args):
     cfg = load_config()
-    interval = args.interval or cfg["video"].get("screenshot_interval", 3)
+    interval = args.interval or cfg["video"].get("screenshot_interval", 6)
 
     if args.local_video:
         v = Path(args.local_video).resolve()
@@ -689,17 +697,21 @@ def cmd_prepare(args):
     state["aligned"] = (len(cand["candidates"]) == len(links))
     write_json(run_dir / "run.json", state)
 
-    print()
-    print(review_md)
-    print()
-    print(f"[prepare] 产物: {run_dir}")
-    print("  review.md / contact_sheet.jpg / candidates.json / decision.json")
-    if not links:
-        print("[prepare] ⚠️ 视频简介里没有解析到阵型链接 → 按规则结束，不做任何写入。")
-    elif auto_ready:
-        print(f"[prepare] ✅ 自动可提交 → 下一步: workflow.py apply {run_id}")
-    else:
-        print(f"[prepare] ⚠️ 需要人工判断 → 看 contact_sheet.jpg，改 decision.json 后: workflow.py apply {run_id}")
+    # 产物上面已经写完了；打印只是给人看，别再因为控制台编码之类的问题把成功变成失败
+    try:
+        print()
+        print(review_md)
+        print()
+        print(f"[prepare] 产物: {run_dir}")
+        print("  review.md / contact_sheet.jpg / candidates.json / decision.json")
+        if not links:
+            print("[prepare] ⚠️ 视频简介里没有解析到阵型链接 → 按规则结束，不做任何写入。")
+        elif auto_ready:
+            print(f"[prepare] ✅ 自动可提交 → 下一步: workflow.py apply {run_id}")
+        else:
+            print(f"[prepare] ⚠️ 需要人工判断 → 看 contact_sheet.jpg，改 decision.json 后: workflow.py apply {run_id}")
+    except Exception as _e:  # noqa: BLE001
+        print(f"[prepare] (控制台打印失败: {_e}) 产物已写入: {run_dir}")
     return 0
 
 
@@ -725,6 +737,74 @@ def cmd_list(args):
             print(f"{d.name}  stage={s.get('stage')}  auto_ready={s.get('auto_ready')}  "
                   f"视频={s.get('video_title','')}")
     return 0
+
+
+def cmd_doctor(args):
+    """开跑前自检：环境 / 依赖 / 路径 / 数据。只读，不联网不写文件。"""
+    import importlib.util
+
+    ok = True
+
+    def check(cond, name, detail=""):
+        nonlocal ok
+        if not cond:
+            ok = False
+        print(f"[{'OK' if cond else 'FAIL'}] {name}" + (f" — {detail}" if detail else ""))
+
+    print("== ds_workflow doctor ==")
+    print(f"python {sys.version.split()[0]}  ({sys.executable})  stdout={getattr(sys.stdout, 'encoding', None)}")
+
+    for mod in ("requests", "bs4", "PIL", "imagehash", "chardet"):
+        check(importlib.util.find_spec(mod) is not None, f"模块 {mod}")
+
+    try:
+        check(True, "ffmpeg", find_ffmpeg())
+    except Exception as e:  # noqa: BLE001
+        check(False, "ffmpeg", str(e))
+
+    try:
+        cfg = load_config()
+    except Exception as e:  # noqa: BLE001
+        print(f"[FAIL] 读 config.toml — {e}")
+        return 1
+
+    py = ROOT / cfg["detection"].get("python", ".venv/Scripts/python.exe")
+    check(py.exists(), "检测 python", str(py))
+    model = ROOT / cfg["detection"]["model_path"]
+    check(model.exists(), "检测模型", str(model))
+    if py.exists():
+        try:
+            r = subprocess.run([str(py), "-c", "import torch, ultralytics"],
+                               capture_output=True, timeout=120)
+            check(r.returncode == 0, "检测 python 可 import torch/ultralytics",
+                  "" if r.returncode == 0 else r.stderr.decode(errors="ignore")[-200:])
+        except Exception as e:  # noqa: BLE001
+            check(False, "检测 python 可 import torch/ultralytics", str(e))
+
+    check(bool(_read_env_cookie()), "BILIBILI_COOKIE")
+    check(shutil.which("npm") is not None, "npm", shutil.which("npm") or "")
+    check(shutil.which("node") is not None, "node", shutil.which("node") or "")
+
+    data_path = ROOT / cfg["paths"]["data_json"]
+    if data_path.exists():
+        try:
+            data = read_json(data_path)
+            check(True, "public/data.json", f"{len(data)} 条")
+        except Exception as e:  # noqa: BLE001
+            check(False, "public/data.json", str(e))
+    else:
+        check(False, "public/data.json", str(data_path))
+
+    interval = cfg["video"].get("screenshot_interval")
+    check(interval is not None and int(interval) > 0, "video.screenshot_interval",
+          f"{interval}（coc星辉 6s 一张刚好）")
+
+    if (ROOT / "dist").exists():
+        files = [p for p in (ROOT / "dist").rglob("*") if p.is_file()]
+        print(f"[INFO] dist {len(files)} 个文件；deploy 已用 gh-pages --remove \"{{assets/*,index/*}}\" 避开 ENAMETOOLONG")
+
+    print("doctor: " + ("全部通过 ✅" if ok else "有 FAIL，见上 ⚠️"))
+    return 0 if ok else 1
 
 
 # ---------------------------- apply ----------------------------
@@ -796,6 +876,24 @@ def _build_tags(cand, link, cfg):
     return out
 
 
+def _parse_pairs(text: str):
+    """'2:1,4:2' → [{'candidate': 2, 'link': 1}, ...]（decision.json add 的简写）"""
+    out = []
+    for part in re.split(r"[,\s]+", (text or "").strip()):
+        if not part:
+            continue
+        m = re.match(r"^(\d+)\s*[:=\-→>]+\s*(\d+)$", part)
+        if not m:
+            raise ValueError(f"无法解析 {part!r}（格式 candidate:link，如 2:1）")
+        out.append({"candidate": int(m.group(1)), "link": int(m.group(2))})
+    return out
+
+
+def _parse_drop(text: str):
+    """'1,3,5' → [1, 3, 5]"""
+    return [int(x) for x in re.split(r"[,\s]+", (text or "").strip()) if x]
+
+
 def cmd_apply(args):
     cfg = load_config()
     run_dir = _get_run_dir(args.run_id)
@@ -812,6 +910,21 @@ def cmd_apply(args):
     cands = cand_doc["candidates"]
     links = cand_doc["links"]
     dec = read_json(run_dir / "decision.json")
+
+    # decision.json 的简写：--pairs "2:1,4:2,..." / --drop "1,3,5"
+    if getattr(args, "pairs", None) or getattr(args, "drop", None):
+        try:
+            if getattr(args, "pairs", None):
+                dec["add"] = _parse_pairs(args.pairs)
+                dec["notes"] = f"pairs: {args.pairs}"
+            if getattr(args, "drop", None):
+                dec["drop"] = _parse_drop(args.drop)
+            dec.setdefault("run_id", args.run_id)
+            write_json(run_dir / "decision.json", dec)
+        except ValueError as e:
+            print(f"--pairs/--drop 解析失败: {e}")
+            return 1
+
     adds = dec.get("add", [])
     if not adds:
         print("decision.json 的 add 为空：请先看 review.md / contact_sheet.jpg 并填好 add 列表。")
@@ -968,6 +1081,47 @@ def cmd_deploy(args):
     return r.returncode
 
 
+def cmd_publish(args):
+    """apply → git add/commit/push → npm run deploy 一条龙。"""
+    if getattr(args, "dry_run", False):
+        return cmd_apply(args)
+
+    rc = cmd_apply(args)
+    if rc != 0:
+        return rc
+
+    state = read_json(_get_run_dir(args.run_id) / "run.json")
+    applied = state.get("applied", [])
+
+    def git(args_list):
+        print("[publish] git " + " ".join(args_list))
+        return subprocess.run(["git"] + args_list, cwd=str(ROOT)).returncode
+
+    if git(["add", "--", "public/data.json", "public/images"]) != 0:
+        print("[publish] git add 失败")
+        return 1
+
+    staged = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(ROOT)).returncode
+    if staged == 1:  # 有暂存改动 → commit
+        msg = getattr(args, "message", None) or f"添加 {state.get('date_prefix', '')} 的 {len(applied)} 个阵型"
+        if git(["commit", "-m", msg]) != 0:
+            print("[publish] git commit 失败")
+            return 1
+    elif staged == 0:
+        print("[publish] git 没有可提交的改动")
+    else:
+        print("[publish] git diff --cached 失败")
+        return 1
+
+    branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"],
+                                     cwd=str(ROOT), text=True).strip()
+    if git(["push", "origin", branch]) != 0:
+        print("[publish] git push 失败")
+        return 1
+
+    return cmd_deploy(args)
+
+
 # ------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(description="COC 阵型自动上站 workflow")
@@ -985,11 +1139,23 @@ def main():
 
     p = sub.add_parser("show"); p.add_argument("run_id"); p.set_defaults(func=cmd_show)
     p = sub.add_parser("list"); p.set_defaults(func=cmd_list)
+    p = sub.add_parser("doctor", help="开跑前自检：环境 / 依赖 / 路径 / 数据")
+    p.set_defaults(func=cmd_doctor)
 
     p = sub.add_parser("apply", help="按 decision.json 写入 public/data.json + public/images")
     p.add_argument("run_id"); p.add_argument("--dry-run", action="store_true")
     p.add_argument("--force", action="store_true", help="忽略链接已存在的重复检查")
+    p.add_argument("--pairs", help='add 的简写: "2:1,4:2"（candidate:link）')
+    p.add_argument("--drop", help='drop 的简写: "1,3,5"')
     p.set_defaults(func=cmd_apply)
+
+    p = sub.add_parser("publish", help="apply → git add/commit/push → npm run deploy 一条龙")
+    p.add_argument("run_id"); p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--force", action="store_true")
+    p.add_argument("--pairs", help='add 的简写: "2:1,4:2"（candidate:link）')
+    p.add_argument("--drop", help='drop 的简写: "1,3,5"')
+    p.add_argument("--message", help="git commit message（默认自动）")
+    p.set_defaults(func=cmd_publish)
 
     p = sub.add_parser("deploy", help="npm run deploy"); p.set_defaults(func=cmd_deploy)
 
