@@ -243,12 +243,17 @@ def download_bilibili(url: str, run_dir: Path, state: dict) -> dict:
 # ------------------------------------------------------------------
 def extract_frames(video_path: Path, frames_dir: Path, interval: int, cfg) -> int:
     ffmpeg = find_ffmpeg()
+    # 从每段的中间开始取：coc星辉 每 6s 是「无陷阱版 → 有陷阱完整版」，从 0s 取会全抽到无陷阱版。
+    off = cfg["video"].get("screenshot_start_offset", "auto")
+    if isinstance(off, str) and off.strip().lower() == "auto":
+        off = interval / 2
     if frames_dir.exists():
         shutil.rmtree(frames_dir)
     frames_dir.mkdir(parents=True, exist_ok=True)
     pattern = str(frames_dir / "%03d.jpg")
     cmd = [
         ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+        "-ss", str(off),
         "-i", str(video_path),
         "-vf", f"fps=1/{interval}",
         "-qscale:v", "1", "-qmin", "1", "-qmax", "1",
@@ -797,7 +802,7 @@ def cmd_doctor(args):
 
     interval = cfg["video"].get("screenshot_interval")
     check(interval is not None and int(interval) > 0, "video.screenshot_interval",
-          f"{interval}（coc星辉 6s 一张刚好）")
+          f"{interval}（coc星辉 6s 一张刚好；start_offset={cfg['video'].get('screenshot_start_offset')}）")
 
     if (ROOT / "dist").exists():
         files = [p for p in (ROOT / "dist").rglob("*") if p.is_file()]

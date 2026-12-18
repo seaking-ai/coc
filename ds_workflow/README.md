@@ -101,6 +101,7 @@ ds_workflow\workflow.cmd publish <run_id>
 | `detection.confidence` | `0.25` | YOLO 置信度阈值 |
 | `detection.failed_spell_tower_count` | `1` | 只识别到 1 个法术塔 = 识别失败（2 个同类型不算失败） |
 | `video.screenshot_interval` | `6` | 抽帧间隔(秒)。coc星辉视频约 **6s 一张**阵型图刚好；若 6s 数量太少（候选<链接）→ `--interval 2` 重跑 |
+| `video.screenshot_start_offset` | `auto` | 起点偏移 = 间隔/2（6s→3s 起）。coc星辉每 6s 是「无陷阱版→有陷阱完整版」，从中间取才是有陷阱完整版 |
 | `dedupe.near_duplicate_threshold` | `12` | phash16 距离 ≤12 → 同一画面，自动合并 |
 | `dedupe.suspect_similar_threshold` | `60` | 12<距离≤60 → 只提示「疑似同阵型不同版本」 |
 | `manual_label.dir` | `ds_workflow/manual_label` | 识别失败的图另存这 |
@@ -177,6 +178,7 @@ ds_workflow\workflow.cmd apply <run_id> --dry-run   # 只打印会写什么，�
 - `prepare --local-video <mp4> --local-desc <txt> --title <名字> --run-id <id>` 可以离线跑（测试用）。
 - 抽帧间隔：coc星辉视频约 **6s 一张**阵型图（config 默认 `6`，原 `3` 太密会重复抽到同一张）。
   若 6s 抽出来数量明显偏少（候选 < 链接），可能是有阵型被跳过了 → `prepare --interval 2` 重跑看看。
+- 抽帧偏移默认 `auto` = 间隔/2（6s → 3s 起），正好每次都取到每段的**有陷阱完整版**；若从 0s 起会全抽到无陷阱版（0 塔）。
 - `prepare --interval 2` 可临时改抽帧间隔（默认读 config 的 6）。
 - 简写：`apply <run_id> --pairs "2:1,4:2,..." --drop "1,3,5"` 会先替你写好 decision.json 再 apply。
 - **apply 是一次性的**：成功后 `run.json.stage = applied`，重复 apply 会被拒绝。
