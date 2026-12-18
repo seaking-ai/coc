@@ -11,7 +11,7 @@
 
     "build": "vite build",
     "predeploy": "npm run build",
-    "deploy": "gh-pages  -d dist",
+    "deploy": "gh-pages -d dist --remove \"{assets/*,index/*}\"",
     "preview": "vite preview",
     "server": "node server.js"
   },
