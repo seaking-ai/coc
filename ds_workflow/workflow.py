@@ -221,12 +221,51 @@ def download_bilibili(url: str, run_dir: Path, state: dict) -> dict:
 
     run_dir.mkdir(parents=True, exist_ok=True)
     vpath = run_dir / "video.mp4"
-    with requests.get(video_url, headers=headers, stream=True, timeout=180) as r:
-        r.raise_for_status()
-        with open(vpath, "wb") as f:
-            for chunk in r.iter_content(8192):
-                if chunk:
-                    f.write(chunk)
+    part = vpath.with_suffix(".mp4.part")
+    # B 站 CDN 偶尔会读超时；用 .part + Range 断点续传，失败保留进度，下次接着下。
+    offset = part.stat().st_size if part.exists() else 0
+    total = 0
+    for attempt in range(1, 6):
+        vheaders = dict(headers)
+        if offset:
+            vheaders["Range"] = f"bytes={offset}-"
+        try:
+            with requests.get(video_url, headers=vheaders, stream=True,
+                              timeout=(15, 90)) as r:
+                if offset and r.status_code == 416:
+                    # Range 超出范围：说明 .part 已经完整
+                    total = offset
+                elif offset and r.status_code == 206:
+                    cr = r.headers.get("Content-Range", "")
+                    if not cr.startswith(f"bytes {offset}-"):
+                        raise RuntimeError(f"断点续传范围不匹配: {cr}")
+                    total = int(cr.split("/")[-1]) if "/" in cr else 0
+                    print(f"[download] 断点续传: 从 {offset} 字节继续")
+                    with open(part, "ab") as f:
+                        for chunk in r.iter_content(65536):
+                            if chunk:
+                                f.write(chunk)
+                                offset += len(chunk)
+                else:
+                    r.raise_for_status()
+                    total = int(r.headers.get("Content-Length") or 0)
+                    offset = 0
+                    if part.exists():
+                        part.unlink()
+                    print("[download] 从头开始下载")
+                    with open(part, "wb") as f:
+                        for chunk in r.iter_content(65536):
+                            if chunk:
+                                f.write(chunk)
+                                offset += len(chunk)
+            if total and offset < total:
+                raise RuntimeError(f"下载不完整: {offset}/{total}")
+            shutil.move(str(part), str(vpath))
+            break
+        except Exception as e:
+            print(f"[download] 第 {attempt}/5 次失败: {e}; 已保留 {offset} 字节断点")
+            if attempt == 5:
+                raise
 
     (run_dir / "desc.txt").write_text(desc_text, encoding="utf-8")
 
@@ -1122,9 +1161,24 @@ def cmd_publish(args):
 
     branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"],
                                      cwd=str(ROOT), text=True).strip()
-    if git(["push", "origin", branch]) != 0:
-        print("[publish] git push 失败")
-        return 1
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"],
+                                   cwd=str(ROOT), text=True).strip()
+    for attempt in range(1, 4):
+        if git(["push", "origin", branch]) == 0:
+            break
+        print(f"[publish] git push 第 {attempt}/3 次失败")
+        # GitHub 偶发 504：命中时 commit 其实可能已经到远端，先核对再重试
+        remote = subprocess.run(
+            ["git", "ls-remote", "origin", f"refs/heads/{branch}"],
+            cwd=str(ROOT), capture_output=True, text=True).stdout.split()
+        if remote and remote[0] == head:
+            print("[publish] 远端已有该 commit，跳过重推")
+            break
+        if attempt == 3:
+            print("[publish] git push 失败")
+            return 1
+        import time
+        time.sleep(5)
 
     return cmd_deploy(args)
 
