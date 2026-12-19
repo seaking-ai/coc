@@ -1,5 +1,180 @@
 [
   {
+    "id": "072022e2-b8ff-47ef-b520-cb29f31e9190",
+    "title": "2026.12.15.10",
+    "image": "/images/layout_1797645567969.webp",
+    "chinaLink": "TH19:HV:AAAAXQAAAAAropms8YbfKW5FfRKUjc_c",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T01:59:34.410Z",
+    "publishDate": "2026-12-15"
+  },
+  {
+    "id": "188580ea-fe6b-4ab8-a49e-f9d8c27da4ce",
+    "title": "2026.12.15.9",
+    "image": "/images/layout_1797645567658.webp",
+    "chinaLink": "TH19:WB:AAAAGgAAAAAss9Ujpp5G1vvZ8ea6jkL8",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T01:59:33.522Z",
+    "publishDate": "2026-12-15"
+  },
+  {
+    "id": "b9e27f39-5dd9-4274-bb4d-236ec189eb0a",
+    "title": "2026.12.15.8",
+    "image": "/images/layout_1797645567347.webp",
+    "chinaLink": "TH19:WB:AAAARgAAAAAr0pNdi5Xr965bUr-5A96u",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T01:59:32.651Z",
+    "publishDate": "2026-12-15"
+  },
+  {
+    "id": "7b80ecb3-04a5-4d9b-9dca-27d4b5893933",
+    "title": "2026.12.15.7",
+    "image": "/images/layout_1797645567036.webp",
+    "chinaLink": "TH19:HV:AAAAMAAAAAAreP7fgjvC_l0hdtaqhQ9d",
+    "internationalLink": "https://link.clashofclans.com/en/?action=OpenLayout&id=TH19%3AWB%3AAAAADgAAAALwsLcTiWbQ_DCjKugWPNRw",
+    "tags": [
+      "冲杯",
+      "国服",
+      "国际服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T01:59:31.801Z",
+    "publishDate": "2026-12-15"
+  },
+  {
+    "id": "a2887bdf-159a-4275-94e9-924e175310fb",
+    "title": "2026.12.15.6",
+    "image": "/images/layout_1797645566725.webp",
+    "chinaLink": "TH19:WB:AAAARgAAAAAr0lW9wRrd7NoC5uyfe8e3",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T01:59:30.937Z",
+    "publishDate": "2026-12-15"
+  },
+  {
+    "id": "435cafab-e971-4efb-a876-8a7c5fbf3388",
+    "title": "2026.12.15.5",
+    "image": "/images/layout_1797645566414.webp",
+    "chinaLink": "TH19:WB:AAAAAwAAAAAr7MyUzRDeX_e9K0dcMowg",
+    "internationalLink": "https://link.clashofclans.com/en/?action=OpenLayout&id=TH19%3AWB%3AAAAADgAAAALwsKw6krP61XhqEu-HQCNS",
+    "tags": [
+      "冲杯",
+      "国服",
+      "国际服",
+      "19本",
+      "毒药塔",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T01:59:30.022Z",
+    "publishDate": "2026-12-15"
+  },
+  {
+    "id": "e5fb0410-977b-4d92-9f29-26795caa890f",
+    "title": "2026.12.15.4",
+    "image": "/images/layout_1797645566103.webp",
+    "chinaLink": "TH19:WB:AAAARgAAAAAr0f-QGYO1rPajkjlFvUpd",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T01:59:29.061Z",
+    "publishDate": "2026-12-15"
+  },
+  {
+    "id": "dab6b798-10d3-4bdf-998b-4ad2c2b1b8a9",
+    "title": "2026.12.15.3",
+    "image": "/images/layout_1797645565792.webp",
+    "chinaLink": "TH19:HV:AAAAMAAAAAAreN7JjUNuL5kAu0GmNc2L",
+    "internationalLink": "https://link.clashofclans.com/en/?action=OpenLayout&id=TH19%3AWB%3AAAAADgAAAALwsJ4NMY7ODvUiRL8aMApw",
+    "tags": [
+      "冲杯",
+      "国服",
+      "国际服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T01:59:28.176Z",
+    "publishDate": "2026-12-15"
+  },
+  {
+    "id": "a6caec12-6ef7-4d4d-9424-06ee21f3ecc4",
+    "title": "2026.12.15.2",
+    "image": "/images/layout_1797645565481.webp",
+    "chinaLink": "TH19:WB:AAAAWgAAAAAt1LcAWb10duO8CyI2scQR",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T01:59:27.273Z",
+    "publishDate": "2026-12-15"
+  },
+  {
+    "id": "457f0e8f-e6a5-4bbc-8338-e93f2d9568b0",
+    "title": "2026.12.15.1",
+    "image": "/images/layout_1797645565170.webp",
+    "chinaLink": "TH19:WB:AAAAMgAAAAArYPHHs0uVyAJHQ7tDdq3K",
+    "internationalLink": "https://link.clashofclans.com/en/?action=OpenLayout&id=TH19%3AHV%3AAAAAKQAAAAK9c_2kUbcwlBfq7LCFEcxK",
+    "tags": [
+      "冲杯",
+      "国服",
+      "国际服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T01:59:26.376Z",
+    "publishDate": "2026-12-15"
+  },
+  {
     "id": "8270a801-ea55-44d5-bc20-bbc8480f978d",
     "title": "2026.12.16.10",
     "image": "/images/layout_1797644806330.webp",
