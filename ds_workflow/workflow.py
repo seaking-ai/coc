@@ -593,6 +593,8 @@ def build_review(state, cand, links, cfg):
         lines.append("  被踢掉的候选写进 `drop` 也行（只是给人看的备注）。然后 `workflow.py apply <run_id>`。")
         lines.append("- 常见情况：候选多 → 片尾/转场图（如「三连 下期见」）或被截图两次的同阵型（含陷阱/无陷阱）→ 删掉多余；")
         lines.append("  若简介里同一链接被贴了两次，也只保留一条，drop 重复的那条 link 及其候选。")
+        lines.append("- 候选 < 链接时 workflow 已自动缩小截图间隔重抽（最多两次：6s→2s→1s）；"
+                     "两次后仍不够就放弃该视频，不写入。")
         lines.append("- 简介里没有链接 → 流程到此为止，向用户报告「视频简介没有阵型链接」，不做任何写入。")
     lines.append("")
     lines.append("> 状态说明: ok=≥2个法术塔(同类型2个也算正常)；failed=只识别到1个→不填法术塔标签照样加+存 manual_label；"
@@ -703,23 +705,43 @@ def cmd_prepare(args):
     print(f"[prepare] run_id = {run_id}")
     print(f"[prepare] 视频: {state.get('video_title')}  日期: {state.get('pub_date')}  前缀: {dp}")
 
-    # 2) 抽帧
-    print("[prepare] 抽帧中 ...")
-    n = extract_frames(run_dir / "video.mp4", run_dir / "frames", interval, cfg)
-    print(f"[prepare] 抽帧完成: {n} 张")
-
-    # 3) 检测
-    print("[prepare] 法术塔检测中（首次加载 YOLO 约 30s）...")
-    detections = run_detect(run_dir / "frames", run_dir / "detect_raw.json", cfg)
-
-    # 4) 归类 + 去重
-    cand = build_candidates(run_dir / "frames", detections, cfg)
-    cand["run_id"] = run_id
-    cand["generated_at"] = now_iso()
-
-    # 5) 链接 + 对齐
+    # 链接先解析出来，用来决定抽帧够不够（候选 < 链接时直接缩间隔重抽，不用看图）
     desc_text = (run_dir / "desc.txt").read_text(encoding="utf-8", errors="ignore")
     links = parse_link_groups(desc_text)
+
+    # 2) 抽帧 + 检测 + 归类；候选不够就缩小间隔重抽，最多两次（6s→2s→1s）
+    cur_interval = interval
+    retries = 0
+    while True:
+        print(f"[prepare] 抽帧中 ({cur_interval}s) ...")
+        n = extract_frames(run_dir / "video.mp4", run_dir / "frames", cur_interval, cfg)
+        print(f"[prepare] 抽帧完成: {n} 张")
+
+        print("[prepare] 法术塔检测中（首次加载 YOLO 约 30s）...")
+        detections = run_detect(run_dir / "frames", run_dir / "detect_raw.json", cfg)
+        cand = build_candidates(run_dir / "frames", detections, cfg)
+
+        n_c = len(cand["candidates"])
+        if links and n_c < len(links):
+            if retries < 2 and cur_interval > 1:
+                retries += 1
+                cur_interval = 2 if cur_interval >= 6 else max(1, cur_interval // 2)
+                print(f"[prepare] 候选 {n_c} < 链接 {len(links)} → "
+                      f"第 {retries}/2 次改用 {cur_interval}s 重抽（不用看图）")
+                continue
+            # 两次都还不够 → 放弃这个视频，不写任何上站产物
+            state["stage"] = "abandoned"
+            state["interval"] = cur_interval
+            state["candidate_count"] = n_c
+            state["link_count"] = len(links)
+            write_json(run_dir / "run.json", state)
+            print(f"[prepare] ❌ 缩间隔两次后候选仍不足（{n_c} < {len(links)}），放弃该视频。")
+            return 1
+        break
+
+    state["interval"] = cur_interval
+    cand["run_id"] = run_id
+    cand["generated_at"] = now_iso()
     cand["links"] = links
 
     write_json(run_dir / "candidates.json", cand)
