@@ -581,13 +581,18 @@ def build_review(state, cand, links, cfg):
     if auto_ready:
         lines.append("- 数量对齐，且没有 0 检测的候选 → **直接** `workflow.py apply <run_id>`。")
         lines.append("- 若打开 contact_sheet.jpg 发现有重复/非阵型，请改 decision.json 后再 apply。")
+    elif n_c < n_l and links:
+        # 候选不够就是抽帧漏了阵型，看图判断没有意义：直接回到抽帧改 2s 重跑。
+        lines.append("- ⚠️ 候选数 < 链接数：阵型被跳过了，**不用看图**。直接回到抽帧步骤重跑：")
+        lines.append("  `workflow.py prepare <url> --run-id <run_id> --interval 2`（还不够再试 1s）。")
+        lines.append("- 重跑到候选数 ≥ 链接数后，再按下面的规则处理多出来的候选。")
+        lines.append("- 简介里没有链接 → 流程到此为止，向用户报告「视频简介没有阵型链接」，不做任何写入。")
     else:
         lines.append("- ⚠️ 需要人工（agent）看图判断：打开 `contact_sheet.jpg`。")
         lines.append("- 编辑 `decision.json` 的 `add` 列表（每项 candidate → link 的配对），")
         lines.append("  被踢掉的候选写进 `drop` 也行（只是给人看的备注）。然后 `workflow.py apply <run_id>`。")
         lines.append("- 常见情况：候选多 → 片尾/转场图（如「三连 下期见」）或被截图两次的同阵型（含陷阱/无陷阱）→ 删掉多余；")
-        lines.append("  候选少 → 有阵型被跳过了 → 把 --interval 调到 2 重跑 prepare"
-                     "（coc星辉 6s 一张刚好，2s 是补漏）；还不行就报告用户。")
+        lines.append("  若简介里同一链接被贴了两次，也只保留一条，drop 重复的那条 link 及其候选。")
         lines.append("- 简介里没有链接 → 流程到此为止，向用户报告「视频简介没有阵型链接」，不做任何写入。")
     lines.append("")
     lines.append("> 状态说明: ok=≥2个法术塔(同类型2个也算正常)；failed=只识别到1个→不填法术塔标签照样加+存 manual_label；"
@@ -1008,11 +1013,18 @@ def cmd_apply(args):
             if v:
                 existing.setdefault(v, x.get("title", ""))
     conflicts = []
+    seen_in_run = {}
     for a in adds:
         lk = links[int(a["link"]) - 1]
         for v in (lk.get("chinaLink"), lk.get("internationalLink")):
-            if v and v in existing:
+            if not v:
+                continue
+            if v in existing:
                 conflicts.append((int(a["link"]), existing[v], v[:60]))
+            # 同一次 prepare 里简介把同一链接贴了两次：也视为冲突，只保留一条
+            if v in seen_in_run and seen_in_run[v] != int(a["link"]):
+                conflicts.append((int(a["link"]), f"本 run link #{seen_in_run[v]}（重复贴链）", v[:60]))
+            seen_in_run.setdefault(v, int(a["link"]))
     if conflicts and not getattr(args, "force", False):
         print(f"⚠️ 有 {len(conflicts)} 条链接已经在 data.json 里（疑似重复添加），已中止。")
         for li, t, v in conflicts[:10]:
