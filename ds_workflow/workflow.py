@@ -592,7 +592,7 @@ def build_review(state, cand, links, cfg):
         lines.append("- 编辑 `decision.json` 的 `add` 列表（每项 candidate → link 的配对），")
         lines.append("  被踢掉的候选写进 `drop` 也行（只是给人看的备注）。然后 `workflow.py apply <run_id>`。")
         lines.append("- 常见情况：候选多 → 片尾/转场图（如「三连 下期见」）或被截图两次的同阵型（含陷阱/无陷阱）→ 删掉多余；")
-        lines.append("  若简介里同一链接被贴了两次，也只保留一条，drop 重复的那条 link 及其候选。")
+        lines.append("  若简介里同一链接被贴了两次，阵型与链接仍按顺序一一对应，不要 drop 中间项。")
         lines.append("- 候选 < 链接时 workflow 已自动缩小截图间隔重抽（最多两次：6s→2s→1s）；"
                      "两次后仍不够就放弃该视频，不写入。")
         lines.append("- 简介里没有链接 → 流程到此为止，向用户报告「视频简介没有阵型链接」，不做任何写入。")
@@ -1035,18 +1035,11 @@ def cmd_apply(args):
             if v:
                 existing.setdefault(v, x.get("title", ""))
     conflicts = []
-    seen_in_run = {}
     for a in adds:
         lk = links[int(a["link"]) - 1]
         for v in (lk.get("chinaLink"), lk.get("internationalLink")):
-            if not v:
-                continue
-            if v in existing:
+            if v and v in existing:
                 conflicts.append((int(a["link"]), existing[v], v[:60]))
-            # 同一次 prepare 里简介把同一链接贴了两次：也视为冲突，只保留一条
-            if v in seen_in_run and seen_in_run[v] != int(a["link"]):
-                conflicts.append((int(a["link"]), f"本 run link #{seen_in_run[v]}（重复贴链）", v[:60]))
-            seen_in_run.setdefault(v, int(a["link"]))
     if conflicts and not getattr(args, "force", False):
         print(f"⚠️ 有 {len(conflicts)} 条链接已经在 data.json 里（疑似重复添加），已中止。")
         for li, t, v in conflicts[:10]:
