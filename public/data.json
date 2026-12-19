@@ -1,5 +1,125 @@
 [
   {
+    "id": "34fd6247-5137-4774-a18d-da8266968a57",
+    "title": "2026.12.12.7",
+    "image": "/images/layout_1797648473182.webp",
+    "chinaLink": "TH19:WB:AAAARAAAAAArDkfRSySR_vYbB1qmGAzn",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T02:47:54.455Z",
+    "publishDate": "2026-12-12"
+  },
+  {
+    "id": "c902a992-5200-4d1f-8d30-f37cb9d25412",
+    "title": "2026.12.12.6",
+    "image": "/images/layout_1797648472871.webp",
+    "chinaLink": "TH19:WB:AAAAVwAAAAAsvzNuoYVvui75X7jOLZEW",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T02:47:54.084Z",
+    "publishDate": "2026-12-12"
+  },
+  {
+    "id": "76ef1f6a-afda-441a-bc8c-8cfd87f177e3",
+    "title": "2026.12.12.5",
+    "image": "/images/layout_1797648472560.webp",
+    "chinaLink": "TH19:WB:AAAAIQAAAAArsIBFa6oUk_dCwp3syxWm",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T02:47:53.735Z",
+    "publishDate": "2026-12-12"
+  },
+  {
+    "id": "1b7d95b9-839d-49ea-b55f-5f4c8cfb9fdb",
+    "title": "2026.12.12.4",
+    "image": "/images/layout_1797648472249.webp",
+    "chinaLink": "TH19:WB:AAAAWgAAAAAtu82NyLqzhOREbztMKZEm",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T02:47:53.351Z",
+    "publishDate": "2026-12-12"
+  },
+  {
+    "id": "e05d5879-33d7-4d62-afd0-46ce018f7542",
+    "title": "2026.12.12.3",
+    "image": "/images/layout_1797648471938.webp",
+    "chinaLink": "TH19:HV:AAAAXQAAAAArjCk8rBqQR0iGkKAN4lBK",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T02:47:52.962Z",
+    "publishDate": "2026-12-12"
+  },
+  {
+    "id": "8f84cae1-890b-41ce-a91b-cc6b3637c46b",
+    "title": "2026.12.12.2",
+    "image": "/images/layout_1797648471627.webp",
+    "chinaLink": "TH19:HV:AAAAIgAAAAAspS4YATTTgimXhUePw0us",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "隐身塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T02:47:52.338Z",
+    "publishDate": "2026-12-12"
+  },
+  {
+    "id": "3c21155c-d169-4c08-80ae-e8383464236c",
+    "title": "2026.12.12.1",
+    "image": "/images/layout_1797648471316.webp",
+    "chinaLink": "TH19:WB:AAAAGgAAAAAsoOmmkSzV7cOH5IaRUJvD",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "毒药塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-19T02:47:51.942Z",
+    "publishDate": "2026-12-12"
+  },
+  {
     "id": "d74b7b3b-766e-4a65-b5c8-4b9f4bbac59d",
     "title": "2026.12.13.9",
     "image": "/images/layout_1797648204314.webp",
