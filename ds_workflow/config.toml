@@ -62,7 +62,9 @@ target_bytes = 153600
 # 同一张画面被抽到多帧（幻灯片停留）→ 自动合并，只保留第 1 帧。
 # imagehash.phash(hash_size=16) 的海明距离 <= 该值 → 视为同一张。
 near_duplicate_threshold = 12
-# 距离在此范围内 → 列为「疑似同阵型不同版本（如含陷阱/不含陷阱）」给 agent 看，不自动合并。
+# 注意：phash 只是「整张截图画面近似」，不是「同阵型」判据。
+# 只有 2s/1s 高频抽帧、候选数明显 > 链接数 时，才在 review 里列出这些提示供看图参考；
+# 6s 正常流程 候选==链接 → auto_ready 直接 apply，不要看这个。
 suspect_similar_threshold = 60
 
 [paths]

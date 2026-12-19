@@ -103,7 +103,7 @@ ds_workflow\workflow.cmd publish <run_id>
 | `video.screenshot_interval` | `6` | 抽帧间隔(秒)。coc星辉视频约 **6s 一张**阵型图刚好；若 6s 数量太少（候选<链接）→ `--interval 2` 重跑 |
 | `video.screenshot_start_offset` | `auto` | 起点偏移 = 间隔/2（6s→3s 起）。coc星辉每 6s 是「无陷阱版→有陷阱完整版」，从中间取才是有陷阱完整版 |
 | `dedupe.near_duplicate_threshold` | `12` | phash16 距离 ≤12 → 同一画面，自动合并 |
-| `dedupe.suspect_similar_threshold` | `60` | 12<距离≤60 → 只提示「疑似同阵型不同版本」 |
+| `dedupe.suspect_similar_threshold` | `60` | 仅「候选数 > 链接数」（2s/1s 密集抽帧）时把这类提示列进 review 供看图参考。phash 只代表**整张截图画面近似**，不是同阵型判据；6s 正常对齐不用看 |
 | `manual_label.dir` | `ds_workflow/manual_label` | 识别失败的图另存这 |
 | `image.*` | 1000 / 100~200KB / 150KB | 上站 webp 规格（对齐 server.js） |
 
@@ -124,8 +124,8 @@ ds_workflow\workflow.cmd publish <run_id>
 **需要看图判断的（脚本做不了）**：
 
 1. **片尾 / 转场 / 封面**（如「三连 下期见」）→ `nodetect`，看 contact_sheet 一看就知道 → `drop`。
-2. **同一阵型两个版本（有陷阱 / 无陷阱）** → 两张候选（往往被列在 `suspect_pairs` 里，只是提示）。
-   看 contact_sheet 是不是一个阵型：是 → **去重只留一张**（建议留有陷阱那版），另一张 `drop`。
+2. **同一阵型两个版本（有陷阱 / 无陷阱）** → 只会出现在 2s/1s 密集抽帧、候选数 > 链接数时（这时 review 才会把 `suspect_pairs` 列出来供看图参考）。
+   看 contact_sheet 是不是一个阵型：是 → **去重只留一张**（建议留有陷阱那版），另一张 `drop`。6s 正常对齐（候选==链接）时不需要这项。
 3. **`status=failed`（只识别到 1 个法术塔）** → 识别失败，**不填法术塔类型照样加**；apply 会自动把图
    另存 `ds_workflow/manual_label/` 供之后手标注、重训模型。
 4. **`status=nodetect`（0 个）** → 先看是不是阵型截图：片尾/转场就 drop；真是阵型（漏检）→ 可以 add

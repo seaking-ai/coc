@@ -528,7 +528,9 @@ def build_review(state, cand, links, cfg):
                      f"| {it[:70] + ('…' if len(it) > 70 else '') if it else '-'} |")
     lines.append("")
 
-    if cand.get("suspect_pairs"):
+    # 这条 phash 提示只在「候选比链接多」（2s/1s 密集抽帧）时才有参考意义。
+    # 6s 正常流程 候选==链接 → auto_ready 直接 apply，不要被它干扰。
+    if n_c > n_l and cand.get("suspect_pairs"):
         lines.append("## 疑似同阵型不同版本（仅提示，不自动合并 —— 请看图确认）")
         lines.append("")
         for p in cand["suspect_pairs"][:50]:
