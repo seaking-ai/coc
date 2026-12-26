@@ -1,5 +1,142 @@
 [
   {
+    "id": "2f98b6ab-b2f9-4d25-a2c7-91b3376523ec",
+    "title": "2026.12.26.8",
+    "image": "/images/layout_1798303515923.webp",
+    "chinaLink": "TH19:WB:AAAAVQAAAAAtgK4C3N89kb6gukUy5bV5",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-26T16:45:16.273Z",
+    "publishDate": "2026-12-26"
+  },
+  {
+    "id": "445fac38-70be-40e2-8864-7e5b629f2ce1",
+    "title": "2026.12.26.7",
+    "image": "/images/layout_1798303515612.webp",
+    "chinaLink": "TH19:WB:AAAAJQAAAAAsENGGlde76eK4VwdRY_qY",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "狂暴塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-26T16:45:16.033Z",
+    "publishDate": "2026-12-26"
+  },
+  {
+    "id": "1183caa5-8b58-4b16-9ce9-3151fc7fa9c5",
+    "title": "2026.12.26.6",
+    "image": "/images/layout_1798303515301.webp",
+    "chinaLink": "TH19:WB:AAAARAAAAAArb6ru251zEE4nPss1J70V",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-26T16:45:15.796Z",
+    "publishDate": "2026-12-26"
+  },
+  {
+    "id": "92dc9634-ffee-4bd9-97d7-6494f87c0453",
+    "title": "2026.12.26.5",
+    "image": "/images/layout_1798303514990.webp",
+    "chinaLink": "TH19:WB:AAAARgAAAAAsGLdUR0F0AOkHdLHd-bU9",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "毒药塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-26T16:45:15.557Z",
+    "publishDate": "2026-12-26"
+  },
+  {
+    "id": "dfd1ac66-2d01-4ced-9ce3-5695ce69d791",
+    "title": "2026.12.26.4",
+    "image": "/images/layout_1798303514679.webp",
+    "chinaLink": "TH19:WB:AAAARgAAAAAsGH-i4NhN47c8gbU8aC93",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "隐身塔",
+      "毒药塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-26T16:45:15.128Z",
+    "publishDate": "2026-12-26"
+  },
+  {
+    "id": "562d931a-a924-4bc1-873f-4a4087974770",
+    "title": "2026.12.26.3",
+    "image": "/images/layout_1798303514368.webp",
+    "chinaLink": "TH19:WB:AAAAGgAAAAAs-MBMe6zRlmVlX7gC_eZI",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "毒药塔",
+      "隐身塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-26T16:45:14.697Z",
+    "publishDate": "2026-12-26"
+  },
+  {
+    "id": "7d4284ca-be4b-4064-a108-6603355e23b0",
+    "title": "2026.12.26.2",
+    "image": "/images/layout_1798303514057.webp",
+    "chinaLink": "TH19:WB:AAAARgAAAAAsGFh2tkTS6T4_LZX2u9us",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "毒药塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-26T16:45:14.456Z",
+    "publishDate": "2026-12-26"
+  },
+  {
+    "id": "e1d8256d-3beb-4992-a715-22e271452cb2",
+    "title": "2026.12.26.1",
+    "image": "/images/layout_1798303513746.webp",
+    "chinaLink": "TH19:WB:AAAAGgAAAAAs-JFkGLknFZoUFp_uhfWi",
+    "internationalLink": "",
+    "tags": [
+      "冲杯",
+      "国服",
+      "19本",
+      "毒药塔",
+      "第三期"
+    ],
+    "description": "源自：b站coc星辉",
+    "createdAt": "2026-12-26T16:45:14.210Z",
+    "publishDate": "2026-12-26"
+  },
+  {
     "id": "1a062b66-93f9-4d34-948c-c0b223a5cee9",
     "title": "2026.12.25.12",
     "image": "/images/layout_1798214991073.webp",
